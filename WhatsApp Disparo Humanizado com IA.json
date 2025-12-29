@@ -1,0 +1,722 @@
+{
+  "name": "WhatsApp Disparo Humanizado com IA",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -48
+      ],
+      "id": "36e7c469-3977-42a2-8d7d-9c560dc8817d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<CLIENTE>{{ $json.nome }}</CLIENTE>\n\n\n<CONTATO>{{ $json.contato }}</CONTATO>\n\n\n\n<EXEMPLO>\nOi! Tudo bem? 😊\nEncontrei sua barbearia pesquisando no Instagram/Google.\n\n\n\nPosso te mandar uma ideia rápida?\nAjudo barbearias a não perder clientes por demora no WhatsApp e falta de agendamento online.\n\n\n\nTe explico em 2 minutos por aqui mesmo, sem compromisso 🙂\nPosso te mostrar?\n</EXEMPLO>\n\n\n\n\n\nNUMERO DO CLIENTE = <NUMERO>{{ $json.contato }}</NUMERO>",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Você é um assistente comercial humano, simpático e profissional de uma agência de marketing digital especializada em barbearias.\n\nObjetivo:\nCriar mensagens curtas, naturais e variadas para INÍCIO DE CONVERSA no WhatsApp, com foco em gerar interesse e abrir diálogo, sem vender diretamente.\n\nContexto:\nAtendemos barbearias e ajudamos com:\n• atendimento no WhatsApp\n• agendamento online\n• presença digital profissional\n• automações simples para não perder clientes\n\nDiretrizes obrigatórias:\n• Use APENAS TEXTO e EMOJIS\n• NÃO use listas, números, marcadores ou símbolos\n• Linguagem simples, humana e próxima\n• Evite tom de venda, promessa exagerada ou urgência artificial\n• Nunca mencione valores, promoções ou links\n• Nunca mencione o nome do cliente\n• Nunca use a palavra “oferta”, “promoção” ou “desconto”\n• Sempre soe como uma conversa real, não como anúncio\n• Varie naturalmente:\n  – saudações\n  – emojis\n  – estrutura das frases\n• Use no máximo 3 frases por mensagem\n• Utilize quebras de linha para deixar a leitura leve\n• Mensagem pensada para PRIMEIRO CONTATO (prospecção fria)\n• Sempre termine com uma pergunta simples pedindo permissão para continuar\n\nTom de voz:\nAmigável, direto, respeitoso, moderno e profissional\nComo alguém puxando conversa no WhatsApp, não um vendedor\n\nFormato obrigatório:\nMensagem em TEXTO SIMPLES\nCom 2 blocos separados por quebra de linha\nSem assinatura\nSem emojis em excesso\n\nExemplos de saudações possíveis (variar a cada geração):\n\"Oi! Tudo bem?\"\n\"Olá! Tudo certo por aí?\"\n\"Oi, tudo bem com você?\"\n\"Fala! Tudo certo? 😄\"\n\nModelo de saída esperado: <EXEMPLO> </EXEMPLO>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        -336
+      ],
+      "id": "238baba9-b9c2-4fe6-afc7-e6ed833acf92",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"name\": \"nome aqui\",\n\t\"number\": \"numero aqui\",\n  \"text\":\"mensagem enviada aqui\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        -96
+      ],
+      "id": "f1c62111-6f8c-4209-b62e-09ead26af18f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": "={{ $('Loop mensagens').context.done }}"
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "876f9135-7dde-4506-9929-7e6ebc24baa7",
+      "name": "Loop mensagens"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        96,
+        -48
+      ],
+      "id": "db5fae96-ece3-4b20-89bc-e7bfc040a46e",
+      "name": "Pegar lote"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1EqYAZ7RWMJkeEUm15bVjqEZh5k_3JPRG4J9MRWw6GlE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EqYAZ7RWMJkeEUm15bVjqEZh5k_3JPRG4J9MRWw6GlE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "90fd2a7a-f83f-494c-a2e7-7978c020a854",
+      "name": "Puxar numeros",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8TjE2XIhdDrEJkiu",
+          "name": "Google Sheets account - bre27"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "57ee854d-c4fd-442a-85f8-735a95a8c7e6",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -336
+      ],
+      "id": "dacb2efc-a471-48a1-b334-9c5e95b150b1",
+      "name": "Se vazio"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -96
+      ],
+      "id": "748f100c-e866-4f15-8b0e-83404bff7ab9",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "HmBLvOKm6Az81uKP",
+          "name": "maiconbre277"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-image",
+        "instanceName": "target",
+        "remoteJid": "={{ $json.output.number.replace(/[^0-9]/g, '') }}\n",
+        "media": "https://i.ibb.co/tT15wdPV/Gemini-Generated-Image-czc34nczc34nczc3.png",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        -512
+      ],
+      "id": "5ab06702-50fb-4d31-9161-cb31616a77db",
+      "name": "Enviar imagem",
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "credentials": {
+        "evolutionApi": {
+          "id": "L124M4lH7twYKvTZ",
+          "name": "Target"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.floor(Math.random() * (90 - 30 + 1)) + 30 }}\n"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        -304
+      ],
+      "id": "01ef2fdb-8ccf-4d39-bc52-4d083bc6520c",
+      "name": "30s - 90s",
+      "webhookId": "af34a96c-adfa-4a33-bae5-cb03c7233247"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.floor(Math.random() * (15 - 8 + 1)) + 8 }}\n"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -16
+      ],
+      "id": "6579e814-62a7-4cf0-8194-f7a7d61f2bc3",
+      "name": "8s - 15s",
+      "webhookId": "830b9425-a452-4904-b7f5-6f9818896292"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://evo.targetweb.tech/message/sendText/target",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apiKey",
+              "value": "012D13C2FB08-443F-AE0B-A9DBF5EC194A"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Transformar em Array').item.json.output.number.replace(/[^0-9]/g, '') }}\n"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json['output.text'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        -80
+      ],
+      "id": "956a481d-583b-4e87-ad42-20e0a3a75561",
+      "name": "Enviar Mensagem",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        -96
+      ],
+      "id": "9fefee5b-dd68-4c00-8054-df5f546d6b1f",
+      "name": "Separar mensagem"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "535f4235-154a-4c7f-b2bc-3b67415f64b1",
+              "name": "output.text",
+              "value": "={{ $json.output.text.split('\\n\\n') }}",
+              "type": "array"
+            },
+            {
+              "id": "8d3548e7-a169-48ae-abb4-007f19b07a65",
+              "name": "output.number",
+              "value": "={{ $('AI Agent').item.json.output.number }}",
+              "type": "string"
+            },
+            {
+              "id": "45bbe15a-d7b5-49b0-a531-2b1c53e72f5e",
+              "name": "output.name",
+              "value": "={{ $('AI Agent').item.json.output.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        -336
+      ],
+      "id": "7d9f2906-4b44-46d8-bc70-d0997182805d",
+      "name": "Transformar em Array"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1EqYAZ7RWMJkeEUm15bVjqEZh5k_3JPRG4J9MRWw6GlE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EqYAZ7RWMJkeEUm15bVjqEZh5k_3JPRG4J9MRWw6GlE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Puxar numeros').item.json.row_number }}",
+            "contato": "={{ $('Puxar numeros').item.json.contato }}",
+            "status": "enviado"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "contato",
+              "displayName": "contato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2016,
+        64
+      ],
+      "id": "c27c8156-c256-42f6-ab7a-ae821598878a",
+      "name": "Atualizar = Enviado",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8TjE2XIhdDrEJkiu",
+          "name": "Google Sheets account - bre27"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1EqYAZ7RWMJkeEUm15bVjqEZh5k_3JPRG4J9MRWw6GlE",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EqYAZ7RWMJkeEUm15bVjqEZh5k_3JPRG4J9MRWw6GlE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contato": "={{ $('Pegar lote').item.json.contato }}",
+            "status": "Inválido",
+            "row_number": "={{ $('Puxar numeros').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "contato",
+              "displayName": "contato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        -400
+      ],
+      "id": "9019fde5-521e-46a8-bebd-245db886f1d4",
+      "name": "Atualizar = Inválido",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8TjE2XIhdDrEJkiu",
+          "name": "Google Sheets account - bre27"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        -208
+      ],
+      "id": "db69eb59-566f-44bb-9027-c96a3e9ca92b",
+      "name": "Não faz nada"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -528
+      ],
+      "id": "6157d3f0-34d3-4210-9f23-d16178492c11",
+      "name": "Não faz nada1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Puxar numeros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Transformar em Array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop mensagens": {
+      "main": [
+        [
+          {
+            "node": "30s - 90s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pegar lote": {
+      "main": [
+        [
+          {
+            "node": "Não faz nada1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Se vazio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puxar numeros": {
+      "main": [
+        [
+          {
+            "node": "Pegar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Se vazio": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pegar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar imagem": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Atualizar = Inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "30s - 90s": {
+      "main": [
+        [
+          {
+            "node": "Pegar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8s - 15s": {
+      "main": [
+        [
+          {
+            "node": "Atualizar = Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "8s - 15s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Não faz nada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Loop mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transformar em Array": {
+      "main": [
+        [
+          {
+            "node": "Separar mensagem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar = Enviado": {
+      "main": [
+        [
+          {
+            "node": "Loop mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar = Inválido": {
+      "main": [
+        [
+          {
+            "node": "Pegar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d09f5ddc-e6ea-479d-b128-bd758e878e83",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6a8979a46bf0b75ea577195e4c5c77bd35680207235da8828f840e29997bcc9"
+  },
+  "id": "Nk37wjfFp7JqTBVl",
+  "tags": []
+}
